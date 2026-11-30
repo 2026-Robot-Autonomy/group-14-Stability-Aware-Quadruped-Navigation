@@ -15,3 +15,24 @@ wandb/
 models/*.pt
 models/*.zip
 !models/.gitkeep
+
+# Project-specific exclusions
+.pytest_cache/
+*.zip
+*.bak
+*.tmp
+.env.*
+*.pem
+*.key
+
+# Keep only the selected final training artifacts
+!/results/logs/
+/results/logs/*
+!/results/logs/a2c_go1_cuda.pt
+!/results/logs/a2c_go1_cuda_training.csv
+
+# Exclude newly generated simulation videos
+/results/videos/
+
+# Exclude unnecessary asset collection
+/assets/_menagerie/

@@ -1,18 +1,12 @@
-# Core
-numpy
-gymnasium
-pyyaml
-matplotlib
-
-# Deep learning (pick one)
-torch
-
-# RL library (optional — remove if you implement from scratch)
-stable-baselines3
-
-# Simulator (keep the one you use)
-mujoco
-# pybullet
-
-# Logging (optional)
-tensorboard
+numpy>=1.24
+scipy>=1.10
+mujoco>=3.1
+gymnasium>=0.29
+torch>=2.0
+cvxpy>=1.4
+osqp
+matplotlib>=3.7
+pandas
+imageio>=2.31
+imageio-ffmpeg
+pytest
