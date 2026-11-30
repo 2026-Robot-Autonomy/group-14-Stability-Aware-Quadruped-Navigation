@@ -1,0 +1,18 @@
+# Core
+numpy
+gymnasium
+pyyaml
+matplotlib
+
+# Deep learning (pick one)
+torch
+
+# RL library (optional — remove if you implement from scratch)
+stable-baselines3
+
+# Simulator (keep the one you use)
+mujoco
+# pybullet
+
+# Logging (optional)
+tensorboard
