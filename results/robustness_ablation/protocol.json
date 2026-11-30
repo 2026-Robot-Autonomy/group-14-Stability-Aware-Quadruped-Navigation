@@ -1,0 +1,39 @@
+{
+  "conditions": {
+    "20": [
+      0,
+      -25
+    ],
+    "21": [
+      0,
+      25
+    ],
+    "22": [
+      0,
+      -35
+    ],
+    "23": [
+      -25,
+      0
+    ],
+    "24": [
+      25,
+      0
+    ]
+  },
+  "controllers": [
+    "classical",
+    "safety_only",
+    "random_residual",
+    "learned_residual"
+  ],
+  "checkpoint_sha256": "a8c19a0f382446135982f9ed4fbcc33778c89c31311fceae1709c6b70fd44f32",
+  "push_start": 6.0,
+  "push_duration": 0.2,
+  "residual_alpha": 0.2,
+  "gain_min": 0.25,
+  "gain_max": 0.5,
+  "v_ref": 0.3,
+  "max_forward": 0.35,
+  "random_policy": "iid uniform [-1,1], seed=100000+terrain_seed"
+}
