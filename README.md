@@ -1,4 +1,4 @@
-    # Stability-Aware Quadruped Navigation — Adaptive Residual A2C for Quadruped Locomotion
+# Stability-Aware Quadruped Navigation — Adaptive Residual A2C for Quadruped Locomotion
 
 > **Course:** Robot Autonomy (2026) · **Group:** group-14
 
@@ -385,7 +385,7 @@ Limitations: simulation only; terrain and obstacle information is supplied by th
 | Adaptive residual and random baseline | 5/5 (separate run) |
 | Total defined tests | 17 (passed in separate suites) |
 
-Verified on Windows with Python 3.14.7 and pytest 9.2.0. Self-check: FK 0.00 mm (display precision), IK 3.33e-16 rad, Jacobian 1.72e-11, terrain discrepancy 0.2 mm, no trunk contact during standing and walking. Dependency check passed. The copied repository passed self-check; a fresh installation on another machine is not verified. The five new tests cover nominal gain/scaling, high-risk response and release, disabled safety, invalid gain bounds and random residual reproducibility/bounds. They passed in 7.10 s. The combined 17-test run has not been confirmed. GitHub Actions CI is configured in [ci.yml](.github/workflows/ci.yml) for dependency installation, file checks, syntax validation, pytest, simulation self-check and test report upload; successful remote execution is not yet verified.
+Verified on Windows with Python 3.14.7 and pytest 9.2.0. Self-check: FK 0.00 mm (display precision), IK 3.33e-16 rad, Jacobian 1.72e-11, terrain discrepancy 0.2 mm, no trunk contact during standing and walking. Dependency check passed. The copied repository passed self-check; a fresh installation on another machine is not verified. The five new tests cover nominal gain/scaling, high-risk response and release, disabled safety, invalid gain bounds and random residual reproducibility/bounds. They passed in 7.10 s. All 17 regression tests passed together in 19.17 seconds on 30 November 2026. GitHub Actions CI is configured in [ci.yml](.github/workflows/ci.yml) for dependency installation, file checks, syntax validation, pytest, simulation self-check and test report upload; all five GitHub Actions workflow runs passed, including commit bd53a14.
 
 ### Additional evaluation details and metric definitions
 
@@ -766,7 +766,8 @@ See the [documentation index](docs/README.md) for the original ten chapters cove
 - [x] Include trained checkpoint and robot assets in the successful push.
 - [x] Upload held-out results, statistical analysis and five additional tests.
 - [x] Configure automated CI and remove obsolete scaffolding.
-- [ ] Confirm combined 17-test run, remote CI result and independent fresh-install reproducibility.
+- [x] Confirm combined 17-test run and remote CI success.
+- [ ] Verify independent fresh-machine reproduction.
 - [ ] Upload slides and recorded team presentation to `media/PPT/` (maximum seven minutes); use YouTube and link at the top if video exceeds 100 MB.
 - [ ] Verify references, weekly updates and commit history; do not fabricate missing records.
 
@@ -779,6 +780,16 @@ The following are relevant method and software references. The team should confi
 1. V. Mnih et al., "Asynchronous Methods for Deep Reinforcement Learning," ICML, 2016. [Paper](https://arxiv.org/abs/1602.01783) — actor-critic background.
 2. J. Schulman et al., "High-Dimensional Continuous Control Using Generalized Advantage Estimation," ICLR, 2016. [Paper](https://arxiv.org/abs/1506.02438) — GAE.
 3. E. Todorov, T. Erez and Y. Tassa, "MuJoCo: A Physics Engine for Model-Based Control," IROS, 2012. [DOI](https://doi.org/10.1109/IROS.2012.6386109).
+
+
+### Additional Quadruped-Control Literature
+
+These references provide related methodological background.
+
+- M. H. Raibert, *Legged Robots That Balance*, MIT Press, 1986.
+- J. Di Carlo et al., "Dynamic Locomotion in the MIT Cheetah 3 Through Convex Model-Predictive Control," IROS, 2018.
+- J. Hwangbo et al., "Learning Agile and Dynamic Motor Skills for Legged Robots," Science Robotics, 2019.
+- N. Rudin et al., "Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning," CoRL, 2021.
 
 ### Code Repositories
 

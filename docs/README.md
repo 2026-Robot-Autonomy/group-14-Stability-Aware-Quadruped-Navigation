@@ -12,3 +12,4 @@ Stage reports based on available source snapshots, recorded experiments and fina
 - [08 speed and gait optimization](08_speed_and_gait_optimization.md)
 - [09 experimental evaluation](09_experimental_evaluation.md)
 - [10 verification and reproduction](10_verification_and_reproduction.md)
+- [11 Held-out robustness and residual ablation](11_heldout_robustness.md)

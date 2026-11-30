@@ -134,18 +134,6 @@ class Go1LocomotionEnv(gym.Env):
         h_above = st.pos[2] - base_h
         out_of_bounds = not self.terrain.in_bounds(st.pos[0], st.pos[1], 0.4)
         terminated = bool(st.trunk_contact or abs(st.rpy[0]) > 1.0 or abs(st.rpy[1]) > 1.0 or h_above < 0.10)
-        if terminated:
-            print(
-                f"\n[FALL DEBUG] "
-                f"time={st.t:.2f}, "
-                f"pos={st.pos.round(3)}, "
-                f"roll={st.rpy[0]:.3f}, "
-                f"pitch={st.rpy[1]:.3f}, "
-                f"clearance={h_above:.3f}, "
-                f"terrain_height={base_h:.3f}, "
-                f"trunk_contact={st.trunk_contact}, "
-                f"command={self.cmd.round(3)}"
-                )
         truncated = bool(self.step_count >= self.max_steps or out_of_bounds)
         contact = st.foot_contact
         slip = float(np.sum(np.hypot(st.foot_vel_w[:, 0], st.foot_vel_w[:, 1]) * contact))
