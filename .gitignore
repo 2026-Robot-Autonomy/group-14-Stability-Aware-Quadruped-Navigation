@@ -36,3 +36,5 @@ models/*.zip
 
 # Exclude unnecessary asset collection
 /assets/_menagerie/
+
+*.stable
