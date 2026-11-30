@@ -87,8 +87,11 @@ flowchart TD
 | Achievement | Evidence |
 |---|---|
 | Learned locomotion | 1,536,000 environment steps; 3,840 completed episodes |
-| Comparative evaluation | 60 runs, six configurations, ten seeds per configuration |
-| Disturbance recovery | 47.68% reduction in mean recovery time versus classical navigation |
+| Comparative evaluation | 80 comparative runs: 60 development runs and 20 held-out runs; 79 successful missions |
+| Disturbance recovery | 47.68% observed mean reduction versus classical navigation on development seeds; exploratory, not statistically significant |
+| Held-out evaluation | 20/20 successful missions; learned residual mean recovery 1.440 s versus random residual 2.292 s |
+| Verification | 17 regression tests defined (12 original and 5 new passed separately); CI workflow configured |
+| Evidence | 35 research figures, 11 technical chapters, 5 simulation videos |
 | Final benchmark reliability | 10/10 successful missions with adaptive residual and safety |
 | Final demonstration | 14.86 m in 42.44 s, zero recorded falls and collisions |
 | Adaptive gait | 41.7% lower maximum roll and 46.9% lower maximum pitch versus Fast V2 on seed 6 |
@@ -215,10 +218,11 @@ The following is a retrospective project-phase summary, not a verified contempor
 - **Challenges:** Fast V1 was slower than the optimized demo (49.52 vs 45.46 s). V2 reduced time to 42.62 s but increased roll/pitch to 11.86°/7.93°. Adaptive gait reduced these to 6.91°/4.21° at 42.44 s, with energy increasing to 8221.28 J. Generated 27 plots and five selected simulation videos.
 - **Next steps:** Finalize README, slides and team recording.
 
-### Week 5 — Verification and submission (30 November onward)
+### Week 5 — Verification, independent review and submission (30 November onward)
 - **Goals:** Complete submission packaging if a fifth reporting week is required.
 - **Work done:** On 30 November, 12/12 tests passed in 58.97 s, dependency check found no broken requirements, copied repository self-check passed, and eight import/cleanup commits were successfully pushed. The import commits do not establish historical individual authorship.
-- **Challenges:** Keep the recorded presentation within seven minutes and verify repository links.
+- **Additional work:** An independent static review identified missing residual controls, narrow disturbance coverage, obsolete template files and insufficient statistical evidence. Added a frozen-checkpoint robustness experiment (20 runs), paired statistical analysis, eight plots, five adaptive-controller tests and an eleventh technical chapter. Removed 11 obsolete template/duplicate files, configured GitHub Actions CI and pushed the final additions in commit `493b47e`. All five new tests passed in 7.10 s.
+- **Challenges:** The learned controller showed promising mean recovery improvements but confidence intervals included zero. Preserve these limitations, keep the recorded presentation within seven minutes and verify repository links.
 - **Final status:** Technical implementation and experimental evaluation complete; presentation recording and upload pending confirmation. Revised deadline: 4 December 2026.
 
 ## 4. Results
@@ -237,6 +241,8 @@ The following is a retrospective project-phase summary, not a verified contempor
 | Final logged mean return | 627.246 |
 | Final logged fall rate | 0% |
 | Final logged curriculum difficulty | 1.0 |
+
+The return curve is broadly flat to slightly declining as curriculum difficulty increases. The training log establishes that optimization ran, but does not independently establish policy improvement; the low fall rate also limits the evidence of learning from failures. The held-out residual comparison below provides a separate behavioral check.
 
 Additional plots: [Value loss](results/final_research_figures/12_training_value_loss.png), [entropy](results/final_research_figures/13_training_entropy.png), [fall rate](results/final_research_figures/14_training_fall_rate.png), [curriculum](results/final_research_figures/15_training_difficulty.png).
 
@@ -273,6 +279,72 @@ All configurations recorded zero collisions. The proposed controller reduced mea
 
 [Raw benchmark runs](results/final_research_figures/benchmark_runs.csv) · [Summary statistics](results/final_research_figures/benchmark_summary.csv) · [Successful-run energy summary](results/final_research_figures/successful_only_summary.csv)
 
+### Held-out robustness and residual ablation — 20 additional trials
+
+To address the narrow development benchmark, we evaluated the frozen checkpoint on five previously unused benchmark seeds and varied the external push direction and magnitude. Each condition was evaluated with four controllers, without retraining. The original terrain family is retained; this is not validation on entirely new terrain families.
+
+| Terrain seed | Push X (N) | Push Y (N) |
+|---:|---:|---:|
+| 20 | 0 | -25 |
+| 21 | 0 | 25 |
+| 22 | 0 | -35 |
+| 23 | -25 | 0 |
+| 24 | 25 | 0 |
+
+All pushes start at 6 s and last 0.2 s. Reference speed is 0.30 m/s, maximum forward command 0.35 m/s, residual alpha 0.2, and adaptive gain range 0.25–0.50. MRAC remains enabled. The protocol records the checkpoint SHA-256 digest and random policy seed rule.
+
+| Controller | Residual | Safety supervisor |
+|---|---|---|
+| Classical | None (zero residual) | Off |
+| Safety only | None (zero residual) | On |
+| Random residual | IID uniform actions in [-1,1], adaptive gain and filtering | On |
+| Learned residual | Frozen A2C checkpoint, adaptive gain and filtering | On |
+
+| Controller | Success | Recovery mean (s) | Median (s) | SD (s) | Mean max roll (°) | Mean max pitch (°) |
+|---|---:|---:|---:|---:|---:|---:|
+| Classical | 5/5 | 1.984 | 1.480 | 0.959 | 9.51 | 4.88 |
+| Safety Only | 5/5 | 1.796 | 1.280 | 1.406 | 8.51 | 5.04 |
+| Random Residual | 5/5 | 2.292 | 2.020 | 1.065 | 9.79 | 5.39 |
+| Learned Residual | 5/5 | 1.440 | 1.380 | 0.447 | 9.53 | 5.72 |
+
+All 20 missions succeeded with zero recorded falls and collisions. Learned A2C achieved the lowest mean recovery time: 37.17% lower than random residual, 27.42% lower than classical and 19.82% lower than safety only. These are descriptive comparisons, not proof of superiority. Safety only had a lower median recovery time than learned A2C and lower mean maximum roll; classical had lower mean maximum pitch.
+
+![Held-out recovery comparison](results/robustness_ablation/recovery_time.png)
+
+![Paired recovery by condition](results/robustness_ablation/paired_recovery.png)
+
+#### Paired statistical inference
+
+Positive differences favor the learned/proposed controller. Confidence intervals are unadjusted 95% paired t intervals; paired t and Wilcoxon tests are exploratory.
+
+| Dataset | Comparator | Pairs | Mean improvement (s) | 95% CI (s) | Paired t p | Wilcoxon p | Wins |
+|---|---|---:|---:|---|---:|---:|---:|
+| held-out | classical | 5 | 0.544 | [-0.251, 1.339] | 0.1303 | 0.3125 | 3/5 |
+| held-out | safety_only | 5 | 0.356 | [-0.883, 1.595] | 0.4696 | 0.6250 | 1/5 |
+| held-out | random_residual | 5 | 0.852 | [-0.166, 1.870] | 0.0808 | 0.1250 | 4/5 |
+| development | Classical | 10 | 1.520 | [-0.676, 3.716] | 0.1519 | 0.1055 | 7/10 |
+
+None of these comparisons reaches p < 0.05, and every interval includes zero. The learned residual beats the random residual in four of five conditions, but beats safety only in just one of five. The original development mean reduction is influenced by slow classical recovery trials. These results support further investigation rather than a statistically established learned-policy advantage. The random control is not amplitude matched, terrain and push vary jointly, and only one training checkpoint is tested.
+
+<details>
+<summary>Additional held-out performance figures</summary>
+
+![max_roll_deg](results/robustness_ablation/max_roll_deg.png)
+
+![max_pitch_deg](results/robustness_ablation/max_pitch_deg.png)
+
+![energy_J](results/robustness_ablation/energy_J.png)
+
+![slip](results/robustness_ablation/slip.png)
+
+![traj_rmse](results/robustness_ablation/traj_rmse.png)
+
+![vel_rmse](results/robustness_ablation/vel_rmse.png)
+
+</details>
+
+**Evidence:** [Protocol](results/robustness_ablation/protocol.json) · [Raw runs](results/robustness_ablation/runs.csv) · [Summary](results/robustness_ablation/summary.csv) · [Paired statistics](results/robustness_ablation/paired_statistics.csv) · [Technical chapter](docs/11_heldout_robustness.md).
+
 ### Final demonstration — seed 6 only
 
 | Metric | Optimized demo | Fast V1 | Fast V2 | Final adaptive gait |
@@ -299,7 +371,7 @@ The final robot traveled 14.86 m in 42.44 s (mission-average path speed approxim
 
 A learned residual is not automatically stabilizing: the fixed 0.25 configuration fell on one seed. Stability-aware adaptation and safety supervision improved mean disturbance recovery in the tested benchmark. The initial fast scheduler was overly conservative; subsequent speed scheduling improved mission time, and adaptive gait improved attitude stability at an energy cost.
 
-Limitations: simulation only; terrain and obstacle information is supplied by the simulator, not onboard perception. Benchmark seeds were used during development, and no independent generalization or statistical significance is established. The latest speed/gait experiments use a single seed and are separate from the 60-run benchmark. Repeated video recordings are not independent trials. Future work includes held-out terrain and disturbance tests, energy-aware gait optimization, perception integration and hardware validation.
+Limitations: simulation only; terrain and obstacle information is supplied by the simulator, not onboard perception. The original benchmark seeds were used during development. The additional five held-out conditions extend disturbance coverage within the same terrain family, but broad independent generalization and statistical significance remain unestablished. The latest speed/gait experiments use a single seed and are separate from the 60-run benchmark. Repeated video recordings are not independent trials. Future work includes larger factorial disturbance sweeps, new terrain families, multiple training seeds, amplitude-matched residual controls, energy-aware gait optimization, perception integration and hardware validation.
 
 ### Verification and regression tests
 
@@ -310,9 +382,10 @@ Limitations: simulation only; terrain and obstacle information is supplied by th
 | MPC | 1/1 |
 | MRAC | 2/2 |
 | Planning | 3/3 |
-| Total | 12/12 |
+| Adaptive residual and random baseline | 5/5 (separate run) |
+| Total defined tests | 17 (passed in separate suites) |
 
-Verified on Windows with Python 3.14.7 and pytest 9.2.0. Self-check: FK 0.00 mm (display precision), IK 3.33e-16 rad, Jacobian 1.72e-11, terrain discrepancy 0.2 mm, no trunk contact during standing and walking. Dependency check passed. The copied repository passed self-check; a fresh installation on another machine is not verified.
+Verified on Windows with Python 3.14.7 and pytest 9.2.0. Self-check: FK 0.00 mm (display precision), IK 3.33e-16 rad, Jacobian 1.72e-11, terrain discrepancy 0.2 mm, no trunk contact during standing and walking. Dependency check passed. The copied repository passed self-check; a fresh installation on another machine is not verified. The five new tests cover nominal gain/scaling, high-risk response and release, disabled safety, invalid gain bounds and random residual reproducibility/bounds. They passed in 7.10 s. The combined 17-test run has not been confirmed. GitHub Actions CI is configured in [ci.yml](.github/workflows/ci.yml) for dependency installation, file checks, syntax validation, pytest, simulation self-check and test report upload; successful remote execution is not yet verified.
 
 ### Additional evaluation details and metric definitions
 
@@ -539,7 +612,7 @@ On seed 6, fixed gain 0.25 fell at 16 s, well after the push at 6 s. Roll grew f
 
 ### Data provenance
 
-The final archive contains 85 recorded experiment entries, including development trials and a repeated presentation run. The primary benchmark selects one run per configuration and seed (60 total). The speed/gait comparison selects four demonstration configurations on seed 6, excluding the repeated presentation recording. Raw records and processed tables should be retained alongside the plots. Fast V1 and V2 have identical CLI flags and are distinguished by their recorded durations and development history.
+The original final archive contains 85 recorded experiment entries, including development trials and a repeated presentation run. The primary benchmark selects one run per configuration and seed (60 total). The speed/gait comparison selects four demonstration configurations on seed 6, excluding the repeated presentation recording. Raw records and processed tables should be retained alongside the plots. Fast V1 and V2 have identical CLI flags and are distinguished by their recorded durations and development history. The additional 20 held-out runs are stored separately and are not pooled with the development benchmark for statistical inference.
 
 ## 5. How to Reproduce
 
@@ -626,10 +699,20 @@ foreach ($seed in 0..9) {
 
 Confirm flags using `--help` on the final checkout. Keep benchmark runs free of `--demo`, `--optimized`, `--fast` and `--adaptive-gait` to preserve the primary comparison. The final development folder passed 12 tests on 30 November; the copied repository passed self-check.
 
+### 5.7 Reproduce the held-out robustness experiment
+
+```bash
+python -m experiments.robustness_ablation --smoke --out results/robustness_smoke
+python -m experiments.robustness_ablation --out results/robustness_reproduction
+```
+
+The first command evaluates four controllers on seed 20; the second evaluates all 20 combinations. Use a new output directory to avoid resuming existing runs. The script records CSV results, protocol metadata and local NPZ telemetry. Published statistical tables and plots are supplied separately. No GPU retraining is required.
+
 ## 6. Repository Structure
 
 ```text
 .
+├── .github/workflows/ci.yml    # Automated verification workflow
 ├── README.md
 ├── requirements-lock.txt       # Frozen development dependencies
 ├── requirements.txt
@@ -645,12 +728,13 @@ Confirm flags using `--help` on the final checkout. Keep benchmark runs free of 
 ├── integration/                # Navigation stack and adaptive mechanisms
 ├── motion_learning/            # Additional modules; not part of reported benchmark
 ├── experiments/                # Evaluation, metrics and visualization
-├── docs/                       # Ten technical chapters
+├── docs/                       # Eleven technical chapters
 ├── scripts/                    # Setup and self-check utilities
 ├── tests/                      # Unit tests
 ├── results/
 │   ├── logs/                   # Checkpoints and experiment logs
-│   └── final_research_figures/  # Plots and CSV evidence
+│   ├── final_research_figures/  # Original plots and CSV evidence
+│   └── robustness_ablation/     # Held-out protocol, runs, statistics and plots
 └── media/
     ├── videos/                 # Selected simulation clips
     └── PPT/                    # Final slides and narrated presentation
@@ -667,12 +751,12 @@ Confirm flags using `--help` on the final checkout. Keep benchmark runs free of 
 | Locomotion | `trot_gait.py`, `controller.py`, `inverse_kinematics.py`, `forward_kinematics.py`, `jacobian.py`, `pd_controller.py` |
 | RL | `go1_env.py`, `actor_critic.py`, `reward.py`, `domain_randomization.py`, `train_a2c.py` |
 | Integration | `nav_stack.py`, `adaptive_residual.py`, `adaptive_speed.py` |
-| Experiments | `final_challenge.py`, `common.py`, `metrics.py`, `visualization.py`, `presentation_video.py` |
+| Experiments | `final_challenge.py`, `common.py`, `metrics.py`, `visualization.py`, `presentation_video.py`, `robustness_ablation.py` |
 | Auxiliary motion learning | `gmm.py`, `gmr.py`, `mle.py`, `seds.py`, `demonstrations.py`; not part of the reported final controller benchmark |
 
 ### Technical documentation
 
-See the [documentation index](docs/README.md) for ten chapters covering environment, planning, predictive control, adaptive control, locomotion, A2C, residual safety, speed/gait, evaluation and reproduction.
+See the [documentation index](docs/README.md) for the original ten chapters covering environment, planning, predictive control, adaptive control, locomotion, A2C, residual safety, speed/gait, evaluation and reproduction. The eleventh chapter covers [held-out robustness and residual ablation](docs/11_heldout_robustness.md). Obsolete course template stubs, unused PPO configuration and duplicate self-check were removed; auxiliary motion-learning modules remain explicitly outside the final benchmark.
 
 ### Submission checklist
 
@@ -680,7 +764,9 @@ See the [documentation index](docs/README.md) for ten chapters covering environm
 - [ ] Confirm GitHub usernames, dates and detailed individual contributions.
 - [x] Include selected simulation clips and research figures at the paths linked above.
 - [x] Include trained checkpoint and robot assets in the successful push.
-- [ ] Verify installation and evaluation on the final repository checkout.
+- [x] Upload held-out results, statistical analysis and five additional tests.
+- [x] Configure automated CI and remove obsolete scaffolding.
+- [ ] Confirm combined 17-test run, remote CI result and independent fresh-install reproducibility.
 - [ ] Upload slides and recorded team presentation to `media/PPT/` (maximum seven minutes); use YouTube and link at the top if video exceeds 100 MB.
 - [ ] Verify references, weekly updates and commit history; do not fabricate missing records.
 
