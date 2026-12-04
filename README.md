@@ -2,8 +2,8 @@
 
 > **Course:** Robot Autonomy (2026) · **Group:** group-14
 
-**Final video presentation:** [Download recorded presentation](final_submission/Group14_Final_Video.mp4)
-**Presentation slides:** [Download PowerPoint presentation](final_submission/Group14_Final_Presentation.pptx)
+**Final video presentation:** [Download Final Video](final_submission/Group14_Final_Video.mp4)
+**Presentation slides:** [Download Final Presentation (PPTX)](final_submission/Group14_Final_Presentation.pptx)
 
 [Overview](#1-project-overview) · [Team](#2-team-members) · [Weekly progress](#3-weekly-progress) · [Results](#4-results) · [Reproduce](#5-how-to-reproduce) · [Documentation](docs/README.md)
 
@@ -122,7 +122,7 @@ The terrain representation stores height, slope, local height discontinuity, rou
 
 MPC tracks the planned route using a simplified body-motion model and a finite-horizon optimization. Its objective balances state tracking, command effort and command changes subject to motion and obstacle constraints. A conceptual objective is $\sum_k (\|x_k-x_k^{ref}\|_Q^2+\|u_k\|_R^2+\|\Delta u_k\|_S^2)$. This is a schematic formulation, not a transcription of every solver term. Rectangular obstacles are represented by covering circles for local constraints. The optimizer is repeatedly solved using measured state, and only the current command is applied.
 
-MRAC adapts the three body velocity channels (forward, lateral, yaw) independently. For a surrogate scalar plant $\dot x=ax+bu$, reference model $\dot x_m=a_m x_m+b_m r$, and error $e=x-x_m$, the command is $u=k_x x+k_r r$. The nominal gradient adaptation is $\dot k_x=-\gamma_x\operatorname{sgn}(b)xe$ and $\dot k_r=-\gamma_r\operatorname{sgn}(b)re$. Practical implementation adds dead-zone, leakage, gain projection and command clipping. The nominal reference model uses $a_m=-3$, $b_m=3$. The ideal scalar Lyapunov argument does not establish global stability of the complete nonlinear robot.
+MRAC adapts the three body velocity channels (forward, lateral, yaw) independently. For a surrogate scalar plant $\dot x=ax+bu$, reference model $\dot x_m=a_m x_m+b_m r$, and error $e=x-x_m$, the command is $u=k_x x+k_r r$. The nominal gradient adaptation is $\dot k_x=-\gamma_x\mathrm{sgn}(b)xe$ and $\dot k_r=-\gamma_r\mathrm{sgn}(b)re$. Practical implementation adds dead-zone, leakage, gain projection and command clipping. The nominal reference model uses $a_m=-3$, $b_m=3$. The ideal scalar Lyapunov argument does not establish global stability of the complete nonlinear robot.
 
 ### 1.4 Trot gait, inverse kinematics and joint control
 
@@ -168,14 +168,14 @@ The final gait extension schedules base frequency from 2 Hz at speeds up to 0.30
 
 The team lead reports the largest implementation responsibility. The following lead-focused responsibility allocation preserves the specialist roles of the other five members; confirm detailed individual attribution against team records before submission.
 
-| Sl. No. | Roll No. | Name | GitHub Username | Contribution allocation |
-|:---:|---|---|---|---|
-| 1 | 24AI10037 | **Metla Gowtham Venkata Mahesh (Team Lead)** | TBD | **Lead implementation and system architecture**, A2C and CUDA training, end-to-end controller integration, residual filtering, stability and speed/gait improvements, debugging, comparative evaluation and repository coordination |
-| 2 | 24AI10019 | Bokka Navadee Pavan | TBD | MRAC, stability-risk estimation, adaptive residual gain and safety supervision |
-| 3 | 24AI10041 | Pareddi Sai Dinesh Reddy | TBD | Trot gait, IK, PD, adaptive gait and system integration |
-| 4 | 24AI10038 | Mohammad Asad ur Rahman Nisar | TBD | MPC, trajectory tracking and navigation optimization |
-| 5 | 24AI10008 | Gande Rani | TBD | DP planning, terrain costs and adaptive speed scheduling |
-| 6 | 24AI10018 | Hansini Arangi | TBD | Simulation, terrain, benchmarking, data analysis and visualization |
+| Sl. No. | Roll No. | Name | Contribution allocation |
+|:---:|---|---|---|
+| 1 | 24AI10037 | **Metla Gowtham Venkata Mahesh (Team Lead)** | **Lead implementation and system architecture**, A2C and CUDA training, end-to-end controller integration, residual filtering, stability and speed/gait improvements, debugging, comparative evaluation and repository coordination |
+| 2 | 24AI10019 | Bokka Navadee Pavan | MRAC, stability-risk estimation, adaptive residual gain and safety supervision |
+| 3 | 24AI10041 | Pareddi Sai Dinesh Reddy | Trot gait, IK, PD, adaptive gait and system integration |
+| 4 | 24AI10038 | Mohammad Asad ur Rahman Nisar | MPC, trajectory tracking and navigation optimization |
+| 5 | 24AI10008 | Gande Rani | DP planning, terrain costs and adaptive speed scheduling |
+| 6 | 24AI10018 | Hansini Arangi | Simulation, terrain, benchmarking, data analysis and visualization |
 
 ### Proposed individual four-week responsibility matrix
 
