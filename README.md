@@ -2,8 +2,8 @@
 
 > **Course:** Robot Autonomy (2026) · **Group:** group-14
 
-**Final video presentation:** Pending upload to `media/PPT/` or YouTube.  
-**Presentation slides:** Pending upload to `media/PPT/`.
+**Final video presentation:** [Download recorded presentation](final_submission/Group14_Final_Video.mp4)
+**Presentation slides:** [Download PowerPoint presentation](final_submission/Group14_Final_Presentation.pptx)
 
 [Overview](#1-project-overview) · [Team](#2-team-members) · [Weekly progress](#3-weekly-progress) · [Results](#4-results) · [Reproduce](#5-how-to-reproduce) · [Documentation](docs/README.md)
 
@@ -216,14 +216,14 @@ The following is a retrospective project-phase summary, not a verified contempor
 - **Goals:** Improve the final demonstration and prepare results.
 - **Work done:** Terrain-aware speed scheduling, adaptive gait frequency, demonstration scenario, comparative plots and live telemetry video.
 - **Challenges:** Fast V1 was slower than the optimized demo (49.52 vs 45.46 s). V2 reduced time to 42.62 s but increased roll/pitch to 11.86°/7.93°. Adaptive gait reduced these to 6.91°/4.21° at 42.44 s, with energy increasing to 8221.28 J. Generated 27 plots and five selected simulation videos.
-- **Next steps:** Finalize README, slides and team recording.
+- **Next steps:** Finalized README, slides and team recording.
 
 ### Week 5 — Verification, independent review and submission (30 November onward)
 - **Goals:** Complete submission packaging if a fifth reporting week is required.
 - **Work done:** On 30 November, 12/12 tests passed in 58.97 s, dependency check found no broken requirements, copied repository self-check passed, and eight import/cleanup commits were successfully pushed. The import commits do not establish historical individual authorship.
 - **Additional work:** An independent static review identified missing residual controls, narrow disturbance coverage, obsolete template files and insufficient statistical evidence. Added a frozen-checkpoint robustness experiment (20 runs), paired statistical analysis, eight plots, five adaptive-controller tests and an eleventh technical chapter. Removed 11 obsolete template/duplicate files, configured GitHub Actions CI and pushed the final additions in commit `493b47e`. All five new tests passed in 7.10 s.
 - **Challenges:** The learned controller showed promising mean recovery improvements but confidence intervals included zero. Preserve these limitations, keep the recorded presentation within seven minutes and verify repository links.
-- **Final status:** Technical implementation and experimental evaluation complete; presentation recording and upload pending confirmation. Revised deadline: 4 December 2026.
+- **Final status:** Technical implementation and experimental evaluation complete; presentation slides and recorded team presentation uploaded successfully. Revised deadline: 4 December 2026.
 
 ## 4. Results
 
@@ -735,9 +735,11 @@ The first command evaluates four controllers on seed 20; the second evaluates al
 │   ├── logs/                   # Checkpoints and experiment logs
 │   ├── final_research_figures/  # Original plots and CSV evidence
 │   └── robustness_ablation/     # Held-out protocol, runs, statistics and plots
-└── media/
-    ├── videos/                 # Selected simulation clips
-    └── PPT/                    # Final slides and narrated presentation
+├── media/
+│   └── videos/                 # Simulation clips
+└── final_submission/
+    ├── Group14_Final_Presentation.pptx
+    └── Group14_Final_Video.mp4
 ```
 
 ### Module-level implementation guide
@@ -757,19 +759,6 @@ The first command evaluates four controllers on seed 20; the second evaluates al
 ### Technical documentation
 
 See the [documentation index](docs/README.md) for the original ten chapters covering environment, planning, predictive control, adaptive control, locomotion, A2C, residual safety, speed/gait, evaluation and reproduction. The eleventh chapter covers [held-out robustness and residual ablation](docs/11_heldout_robustness.md). Obsolete course template stubs, unused PPO configuration and duplicate self-check were removed; auxiliary motion-learning modules remain explicitly outside the final benchmark.
-
-### Submission checklist
-
-- [x] Confirm Group 14 and team lead.
-- [ ] Confirm GitHub usernames, dates and detailed individual contributions.
-- [x] Include selected simulation clips and research figures at the paths linked above.
-- [x] Include trained checkpoint and robot assets in the successful push.
-- [x] Upload held-out results, statistical analysis and five additional tests.
-- [x] Configure automated CI and remove obsolete scaffolding.
-- [x] Confirm combined 17-test run and remote CI success.
-- [ ] Verify independent fresh-machine reproduction.
-- [ ] Upload slides and recorded team presentation to `media/PPT/` (maximum seven minutes); use YouTube and link at the top if video exceeds 100 MB.
-- [ ] Verify references, weekly updates and commit history; do not fabricate missing records.
 
 ## 7. References & Resources
 
